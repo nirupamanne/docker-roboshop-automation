@@ -38,7 +38,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: "RoboShop@1"
     volumes:
-    -mysql-data:/var/lib/mysql
+    - mysql-data:/var/lib/mysql
   shipping:
     build: ./shipping
     container_name: shipping
@@ -73,7 +73,7 @@ services:
     depends_on:
     - rabbitmq
   frontend:
-    image: nirupadevops/frontend:1.0.0
+    image: nirupadevops/frontend:1.0.0 # docker build -t nirupadevops/frontend:1.0.0 .
     container_name: frontend
     build: ./frontend
     ports: # -p 80:80
