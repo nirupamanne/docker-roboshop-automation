@@ -1,14 +1,16 @@
 services:
   mongodb:
-    image: nirupadevops/mongodb:1.0.0 # docker build -t mongodb:1.0.0 .
+    image: joindevops/mongodb:1.0.0 # docker build -t mongodb:1.0.0 .
     build: ./mongodb # Dockerfile exists in this root folder ./mongodb
     container_name: mongodb # --name mongodb
     volumes:
     - mongodb-data:/data/db
   catalogue:
     build: ./catalogue
-    image: nirupadevops/catalogue:1.0.0 #push the image to nirupadevops
+    image: joindevops/catalogue:1.0.0
     container_name: catalogue
+    environment:
+      MONGO_URL: mongodb://mongodb:27017/catalogue
     depends_on:
     - mongodb
   redis:
@@ -17,15 +19,18 @@ services:
     volumes:
     - redis-data:/data
   user:
-    image: nirupadevops/user:1.0.0
+    image: joindevops/user:1.0.0
     build: ./user
     container_name: user
+    environment:
+      MONGO_URL: "mongodb://mongodb:27017/users" 
+      REDIS_URL: "redis://redis:6379"
     depends_on:
     - redis
     - mongodb
   cart:
     build: ./cart
-    image: nirupadevops/cart:1.0.0
+    image: joindevops/cart:1.0.0
     container_name: cart
     environment:
       REDIS_HOST: "redis"
@@ -33,7 +38,7 @@ services:
       CATALOGUE_PORT: "8080"
   mysql:
     build: ./mysql
-    image: nirupadevops/mysql:1.0.0
+    image: joindevops/mysql:1.0.0
     container_name: mysql
     environment:
       MYSQL_ROOT_PASSWORD: "RoboShop@1"
@@ -42,7 +47,7 @@ services:
   shipping:
     build: ./shipping
     container_name: shipping
-    image: nirupadevops/shipping:1.0.0
+    image: joindevops/shipping:1.0.0
     environment:
       CART_ENDPOINT: "cart:8080"
       DB_HOST: "mysql"
@@ -59,7 +64,7 @@ services:
     volumes:
     - rabbitmq-data:/var/lib/rabbitmq
   payment:
-    image: nirupadevops/payment:1.0.0
+    image: joindevops/payment:1.0.0
     container_name: payment
     build: ./payment
     environment:
@@ -73,7 +78,7 @@ services:
     depends_on:
     - rabbitmq
   frontend:
-    image: nirupadevops/frontend:1.0.0 # docker build -t nirupadevops/frontend:1.0.0 .
+    image: joindevops/frontend:1.0.0 # docker build -t joindevops/frontend:1.0.0 .
     container_name: frontend
     build: ./frontend
     ports: # -p 80:80
